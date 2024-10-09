@@ -26,3 +26,4 @@ svelte_smith-*.tar
 /tmp/
 
 .elixir_ls
+svelte_smith
