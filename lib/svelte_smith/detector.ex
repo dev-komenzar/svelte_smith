@@ -1,5 +1,5 @@
 defmodule SvelteSmith.Detector do
-  def agents do
+  def agents() do
     [
       :npm,
       :yarn,
@@ -20,29 +20,29 @@ defmodule SvelteSmith.Detector do
 
   @spec detect() :: {:ok, :bun | :npm | :yarn | :pnpm} | {:error, binary()}
   def detect() do
-    if {:error, reason} = File.cwd() do
-      IO.inspect(reason)
-    end
+    case File.cwd() do
+      {:error, reason} ->
+        IO.inspect(reason)
 
-    {:ok, cwd} = File.cwd()
+      {:ok, cwd} ->
+        found_locks =
+          Map.keys(locks())
+          |> Enum.filter(fn
+            lockfile ->
+              Path.join(cwd, lockfile)
+              |> File.exists?()
+          end)
 
-    found_locks =
-      Map.keys(locks())
-      |> Enum.filter(fn
-        lockfile ->
-          Path.join(cwd, lockfile)
-          |> File.exists?()
-      end)
+        case found_locks do
+          [] ->
+            {:error, "No lock file found"}
 
-    case found_locks do
-      [] ->
-        {:error, "No lock file found"}
+          [lockfile] ->
+            {:ok, locks()[lockfile]}
 
-      [_, _] ->
-        {:error, "More file found than one"}
-
-      [lockfile] ->
-        {:ok, locks()[lockfile]}
+          [_ | _] ->
+            {:error, "More file found than one: #{Enum.join(found_locks, ", ")}"}
+        end
     end
   end
 end
