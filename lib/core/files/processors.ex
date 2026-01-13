@@ -58,6 +58,7 @@ end
 
 # 面倒だからFileTypeでまとめてみた
 defmodule FileType do
+  alias SvelteSmith.Core.Files
   alias SvelteSmith.Core.Workspace
 
   defstruct [:name, :condition, :content_type, :content]
@@ -88,5 +89,33 @@ defmodule FileType do
       content_type: content_type,
       content: content
     }
+  end
+
+  @spec create_or_update_files(list(t), Workspace.t()) :: list(String.t())
+  def create_or_update_files(files, workspace) do
+    for f <- files,
+        # process if `f.condition` is nil
+        # or `f.condition()` returns false
+        is_nil(f.condition) or f.condition(workspace) === false,
+        do:
+          load_content(workspace, f.name(workspace))
+          |> handle_file(f, workspace)
+  end
+
+  @spec load_content(Workspace.t(), t) :: String.t()
+  defp load_content(workspace, file_name) do
+    if Files.file_exists_workspace(workspace, file_name) do
+      Files.read_file!(workspace, file_name)
+    else
+      ""
+    end
+  end
+
+  defp handle_file(
+         content,
+         %__MODULE__{content_type: :text} = file_type,
+         workspace
+       ) do
+    # TODO: handle text file
   end
 end

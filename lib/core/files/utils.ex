@@ -1,4 +1,5 @@
 defmodule SvelteSmith.Core.Files do
+  alias SvelteSmith.Core.Workspace
   require MyMacro
 
   @spec common_file_path() :: %{package_json: String.t(), svelte_config: String.t()}
@@ -61,5 +62,11 @@ defmodule SvelteSmith.Core.Files do
 
   defp dir_exist?(path) do
     File.dir?(path) and File.exists?(path)
+  end
+
+  @spec file_exists_workspace(Workspace.t(), String.t()) :: boolean()
+  def file_exists_workspace(workspace, file_path) do
+    get_abs_file_path(workspace.cws, file_path)
+    |> File.exists?()
   end
 end
